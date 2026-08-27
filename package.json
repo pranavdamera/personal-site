@@ -1,0 +1,14 @@
+{
+  "name": "personal-site-workspace",
+  "version": "0.1.0",
+  "private": true,
+  "workspaces": [
+    "personal-site"
+  ],
+  "scripts": {
+    "dev": "npm --prefix personal-site run dev",
+    "build": "npm --prefix personal-site run build",
+    "start": "npm --prefix personal-site run start",
+    "lint": "npm --prefix personal-site run lint"
+  }
+}

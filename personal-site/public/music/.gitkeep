@@ -1,0 +1,2 @@
+Audio files for /music go here, e.g. public/music/raga-yaman.mp3,
+referenced from src/data/music.js as "/music/raga-yaman.mp3".

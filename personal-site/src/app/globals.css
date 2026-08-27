@@ -1,0 +1,270 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* ---------------------------------------------------------------
+   palette — metallic gray over forest green
+   dark is the default; light is a cooled paper tone of the same hues
+   --------------------------------------------------------------- */
+:root {
+    --bg: #0c1310;
+    --elev: #141d18;
+    --line: rgba(150, 190, 168, 0.11);
+    --line-strong: rgba(140, 205, 170, 0.26);
+    --edge: rgba(184, 210, 196, 0.17);
+    --ink: #d9e3dd;
+    --muted: #8b9a92;
+    --moss: #5fae82;
+    --moss-dim: #2c5a42;
+    --brass: #c9a765;
+    --metal-hi: #c9d4cd;
+    --metal-lo: #6d7a74;
+    --glow: rgba(95, 174, 130, 0.20);
+    --grid-size: 46px;
+}
+
+:root[data-theme="light"] {
+    --bg: #e9eeea;
+    --elev: #f4f7f3;
+    --line: rgba(30, 58, 44, 0.10);
+    --line-strong: rgba(24, 92, 60, 0.24);
+    --edge: rgba(30, 58, 44, 0.16);
+    --ink: #131a16;
+    --muted: #55635c;
+    --moss: #2c7a53;
+    --moss-dim: #a9c9b7;
+    --brass: #8a6a20;
+    --metal-hi: #3c4842;
+    --metal-lo: #7d8a84;
+    --glow: rgba(44, 122, 83, 0.12);
+}
+
+html {
+    scroll-behavior: smooth;
+}
+
+body {
+    background-color: var(--bg);
+    background-image: radial-gradient(
+            1100px 620px at 78% -8%,
+            rgba(63, 122, 92, 0.20),
+            transparent 62%
+        ),
+        radial-gradient(
+            860px 520px at 6% 8%,
+            rgba(88, 106, 100, 0.13),
+            transparent 60%
+        ),
+        radial-gradient(
+            900px 680px at 50% 108%,
+            rgba(201, 167, 101, 0.07),
+            transparent 62%
+        );
+    background-attachment: fixed;
+    color: var(--ink);
+    position: relative;
+    isolation: isolate;
+    min-height: 100dvh;
+    transition: background-color 400ms ease, color 400ms ease;
+}
+
+::selection {
+    background: var(--moss-dim);
+    color: var(--ink);
+}
+
+/* ---------------------------------------------------------------
+   background: fixed grid + cursor-tracked spotlight + fine noise
+   --mx / --my are written by <GridField /> on pointer move
+   --------------------------------------------------------------- */
+.grid-field {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: linear-gradient(var(--line) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line) 1px, transparent 1px);
+    background-size: var(--grid-size) var(--grid-size);
+    mask-image: radial-gradient(
+        ellipse 90% 70% at 50% 0%,
+        #000 20%,
+        transparent 85%
+    );
+    -webkit-mask-image: radial-gradient(
+        ellipse 90% 70% at 50% 0%,
+        #000 20%,
+        transparent 85%
+    );
+}
+
+.grid-spot {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background: radial-gradient(
+            420px circle at var(--mx, 50%) var(--my, 30%),
+            var(--glow),
+            transparent 70%
+        ),
+        radial-gradient(
+            900px circle at 50% -10%,
+            rgba(95, 174, 130, 0.06),
+            transparent 70%
+        );
+    transition: background 120ms linear;
+}
+
+/* a second, denser grid that only lights up near the cursor —
+   keeps the field alive without making the whole page busy */
+.grid-field-hot {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    background-image: linear-gradient(var(--line-strong) 1px, transparent 1px),
+        linear-gradient(90deg, var(--line-strong) 1px, transparent 1px);
+    background-size: var(--grid-size) var(--grid-size);
+    mask-image: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 30%),
+        #000 0%,
+        transparent 72%
+    );
+    -webkit-mask-image: radial-gradient(
+        260px circle at var(--mx, 50%) var(--my, 30%),
+        #000 0%,
+        transparent 72%
+    );
+}
+
+.grain {
+    position: fixed;
+    inset: 0;
+    z-index: -1;
+    pointer-events: none;
+    opacity: 0.035;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='140' height='140'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+}
+
+/* ---------------------------------------------------------------
+   surfaces
+   --------------------------------------------------------------- */
+.panel {
+    background: linear-gradient(
+        160deg,
+        color-mix(in srgb, var(--elev) 88%, transparent),
+        color-mix(in srgb, var(--bg) 80%, transparent)
+    );
+    border: 1px solid var(--edge);
+    backdrop-filter: blur(6px);
+}
+
+/* brushed-metal hairline that runs along the top of a panel */
+.panel-rule::before {
+    content: "";
+    position: absolute;
+    inset: 0 0 auto 0;
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--metal-hi),
+        transparent
+    );
+    opacity: 0.35;
+}
+
+.metal-text {
+    background: linear-gradient(
+        100deg,
+        var(--metal-hi) 10%,
+        var(--muted) 45%,
+        var(--metal-hi) 80%
+    );
+    -webkit-background-clip: text;
+    background-clip: text;
+    color: transparent;
+}
+
+.rule {
+    height: 1px;
+    background: linear-gradient(
+        90deg,
+        transparent,
+        var(--edge) 15%,
+        var(--edge) 85%,
+        transparent
+    );
+}
+
+/* ---------------------------------------------------------------
+   misc
+   --------------------------------------------------------------- */
+.link-underline {
+    background-image: linear-gradient(currentColor, currentColor);
+    background-repeat: no-repeat;
+    background-position: 0 100%;
+    background-size: 0% 1px;
+    transition: background-size 280ms ease, color 280ms ease;
+}
+
+.link-underline:hover {
+    background-size: 100% 1px;
+}
+
+.focus-ring:focus-visible {
+    outline: 2px solid var(--moss);
+    outline-offset: 3px;
+    border-radius: 2px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+        animation-duration: 0.001ms !important;
+        animation-iteration-count: 1 !important;
+        transition-duration: 0.001ms !important;
+        scroll-behavior: auto !important;
+    }
+}
+
+:root[data-theme="light"] body {
+    background-image: radial-gradient(
+            1100px 620px at 78% -8%,
+            rgba(63, 122, 92, 0.14),
+            transparent 62%
+        ),
+        radial-gradient(
+            860px 520px at 6% 8%,
+            rgba(90, 110, 100, 0.09),
+            transparent 60%
+        ),
+        radial-gradient(
+            900px 680px at 50% 108%,
+            rgba(160, 130, 60, 0.07),
+            transparent 62%
+        );
+}
+
+/* horizontally scrolling strips fade out at the edge instead of
+   getting sliced off by the card border */
+.scroll-fade {
+    mask-image: linear-gradient(
+        90deg,
+        #000 0,
+        #000 88%,
+        rgba(0, 0, 0, 0.15) 100%
+    );
+    -webkit-mask-image: linear-gradient(
+        90deg,
+        #000 0,
+        #000 88%,
+        rgba(0, 0, 0, 0.15) 100%
+    );
+    scrollbar-width: none;
+}
+
+.scroll-fade::-webkit-scrollbar {
+    display: none;
+}
